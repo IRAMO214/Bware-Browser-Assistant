@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bware Threat Auditor</title>
+    <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+    <div class="dashboard-container">
+        <!-- Header -->
+        <div class="header">
+            <h1>Bware</h1>
+            <div class="header-badge">v2.0</div>
+        </div>
+
+        <!-- Main Content -->
+        <div id="content" style="display: none;">
+            <!-- Risk Summary Section -->
+            <div class="risk-summary">
+                <h2>Threat Level Assessment</h2>
+                <div class="risk-score-display">
+                    <div class="risk-score-number" id="riskScoreNumber">--</div>
+                    <div class="risk-score-max">/100</div>
+                </div>
+                <p class="risk-score-label">Confidence in Assessment</p>
+                <div class="risk-level" id="riskLevel">Analyzing...</div>
+                <div class="alert-pill" id="primaryAlert" style="display: none;">
+                    <span class="alert-icon">⚠</span>
+                    <span id="alertText">---</span>
+                </div>
+            </div>
+
+            <!-- Summary Stats -->
+            <div class="summary-stats">
+                <div class="stat-box">
+                    <div class="stat-label">Threats Detected</div>
+                    <div class="stat-value" id="threatsDetected">0</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-label">Confidence</div>
+                    <div class="stat-value" id="confidencePercent">--</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-label">Pages Audited</div>
+                    <div class="stat-value" id="pagesAudited">1</div>
+                </div>
+            </div>
+
+            <!-- Findings Section -->
+            <div class="findings-container" id="findingsContainer"></div>
+
+            <!-- Action Buttons -->
+            <div class="button-group">
+                <button class="btn-primary" id="refreshBtn">Audit Page</button>
+                <button class="btn-secondary" id="clearDataBtn">Clear Cache</button>
+            </div>
+
+            <!-- Footer -->
+            <div class="footer">
+                <p>Evidence-based security analysis. <a class="footer-link" id="settingsBtn" href="javascript:void(0)">Privacy</a></p>
+                <p style="margin-top: 8px; font-size: 11px;">No chat data stored permanently. Session only.</p>
+            </div>
+        </div>
+
+        <!-- Loading State -->
+        <div id="loading" class="loading" style="display: flex;">
+            <div class="loader"></div>
+        </div>
+
+        <!-- Initial State -->
+        <div id="initial" style="text-align: center; padding: 40px 20px;">
+            <h2 style="font-size: 20px; margin-bottom: 15px;">Ready to Audit</h2>
+            <p style="color: var(--color-grey); margin-bottom: 20px; font-size: 14px;">
+                Click below to analyze this page for security threats and manipulation tactics.
+            </p>
+            <button class="btn-primary" id="startAuditBtn" style="width: 100%;">Start Audit</button>
+        </div>
+    </div>
+
+    <script src="js/app.js"></script>
+</body>
+</html>

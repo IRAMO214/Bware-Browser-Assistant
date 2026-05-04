@@ -1,0 +1,19 @@
+{
+  "manifest_version": 3,
+  "name": "Bware Threat Auditor",
+  "version": "2.0",
+  "description": "Evidence-based security analysis for online threats and manipulation tactics.",
+  "permissions": ["activeTab", "storage"],
+  "host_permissions": ["http://127.0.0.1/*", "http://localhost/*"],
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "Bware Threat Auditor"
+  },
+  "content_scripts": [
+    {
+      "matches": ["<all_urls>"],
+      "js": ["js/content.js"],
+      "run_at": "document_end"
+    }
+  ]
+}

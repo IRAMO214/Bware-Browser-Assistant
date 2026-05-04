@@ -1,0 +1,175 @@
+"""
+Scarcity & Inventory Integrity Analyzer
+Detects fake urgency, stock manipulation, and timing fraud
+Compliance: GDPR/DSA - Evidence-based, no user data storage
+"""
+
+from typing import Dict, Any
+import logging
+
+logger = logging.getLogger("scarcity_analyzer")
+
+def analyze_scarcity(scarcity_data: Dict[str, Any]) -> Dict:
+    """
+    Analyze scarcity indicators for authenticity
+    Detects fake timers, stock manipulation, and false urgency
+    """
+    
+    if not scarcity_data:
+        scarcity_data = {}
+    
+    score = 0
+    confidence = 0.6
+    reasons = []
+    evidence = []
+    
+    # 1. TIMER DETECTION - Most suspicious when constantly resetting
+    timer_detected = scarcity_data.get("timer_detected", False)
+    timer_count = scarcity_data.get("timer_count", 0)
+    timer_examples = scarcity_data.get("timer_examples", [])
+    
+    if timer_detected:
+        if timer_count > 3:
+            score += 60
+            confidence += 0.25
+            reasons.append(f"Multiple countdown timers detected ({timer_count}) - common fake urgency tactic")
+            evidence.append({
+                "type": "timer",
+                "finding": f"Page contains {timer_count} countdown timers",
+                "severity": "high",
+                "advisory": "Why flagged: Multiple timers are a strong indicator of artificial scarcity designed to rush your decision-making rather than representing a real time limit.",
+                "example": timer_examples[0] if timer_examples else None
+            })
+        else:
+            score += 30
+            confidence += 0.15
+            reasons.append("Countdown timer detected - verify legitimacy")
+            evidence.append({
+                "type": "timer",
+                "finding": "Single countdown timer found on page",
+                "severity": "medium",
+                "advisory": "Why flagged: Timers create urgency. Verify if the time limit is tied to a real promotion before rushing your purchase.",
+                "example": timer_examples[0] if timer_examples else None
+            })
+    
+    # 2. STOCK WARNING DETECTION
+    stock_warning = scarcity_data.get("stock_warning_detected", False)
+    stock_examples = scarcity_data.get("stock_examples", [])
+    
+    if stock_warning:
+        score += 40
+        confidence += 0.15
+        reasons.append("'Limited stock' messaging detected - may indicate artificial scarcity")
+        evidence.append({
+            "type": "stock",
+            "finding": "Page contains stock availability warnings",
+            "severity": "medium",
+            "advisory": "Why flagged: Retailers often use 'only X left!' scripts to trigger FOMO (Fear Of Missing Out) and pressure a quick sale.",
+            "example": stock_examples[0] if stock_examples else None
+        })
+    
+    # 3. URGENCY LANGUAGE ANALYSIS
+    urgency_language = scarcity_data.get("urgency_language_detected", False)
+    urgency_examples = scarcity_data.get("urgency_examples", [])
+    
+    if urgency_language:
+        score += 25
+        confidence += 0.1
+        reasons.append("High-pressure urgency language patterns detected")
+        evidence.append({
+            "type": "urgency",
+            "finding": "Multiple urgency-inducing phrases found on page",
+            "severity": "low",
+            "advisory": "Why flagged: Buzzwords like 'flash sale' or 'urgent' are frequently used as psychological triggers rather than stating real facts.",
+            "example": urgency_examples[0] if urgency_examples else None
+        })
+    
+    # 4. COMBINED SCARCITY INDICATORS
+    # All three together = strong fraud signal
+    all_indicators = [timer_detected, stock_warning, urgency_language]
+    active_indicators = sum(all_indicators)
+    
+    if active_indicators >= 2:
+        score += 20
+        confidence += 0.15
+        reasons.append(f"Multiple scarcity tactics combined (detected {active_indicators}/3)")
+        evidence.append({
+            "type": "combined",
+            "finding": f"{active_indicators} of 3 scarcity tactics detected in combination",
+            "severity": "medium" if active_indicators == 2 else "high",
+            "advisory": "Why flagged: Stacking stock warnings, timers, and urgency text simultaneously is a classic high-pressure manipulation tactic to force a quick checkout."
+        })
+    
+    # 5. INVENTORY INTEGRITY CHECK
+    inconsistent_stock = scarcity_data.get("inconsistent_stock", False)
+    
+    if inconsistent_stock:
+        score += 50
+        confidence += 0.2
+        reasons.append("Stock quantities appear to fluctuate inconsistently")
+        evidence.append({
+            "type": "inventory",
+            "finding": "Stock levels show suspicious variation patterns",
+            "severity": "high",
+            "advisory": "Why flagged: The stock count changed irregularly or reset entirely, suggesting the numbers are generated by a script rather than a real inventory database."
+        })
+    
+    # Finalize
+    final_score = min(score, 100)
+    final_confidence = min(confidence, 1.0)
+    
+    if not reasons:
+        reasons.append("No significant scarcity manipulation patterns detected")
+        final_confidence = 0.8
+    
+    return {
+        "score": final_score,
+        "confidence": round(final_confidence, 2),
+        "reasons": reasons[:3],  # Limit to 3 for clarity
+        "evidence": evidence,
+        "inventory_status": get_inventory_status(scarcity_data, final_score),
+        "transcript": None
+    }
+
+
+def get_inventory_status(scarcity_data: Dict, risk_score: float) -> Dict:
+    """
+    Generate inventory integrity report
+    """
+    status = "NORMAL"
+    color = "good"
+    
+    if risk_score > 60:
+        status = "SUSPICIOUS"
+        color = "warning"
+    elif risk_score > 30:
+        status = "CAUTION"
+        color = "caution"
+    
+    active_indicators = sum([
+        scarcity_data.get("timer_detected", False),
+        scarcity_data.get("stock_warning_detected", False),
+        scarcity_data.get("urgency_language_detected", False),
+        scarcity_data.get("inconsistent_stock", False)
+    ])
+    
+    return {
+        "status": status,
+        "color": color,
+        "active_indicators": active_indicators,
+        "recommendation": get_recommendation(risk_score)
+    }
+
+
+def get_recommendation(risk_score: float) -> str:
+    """
+    User recommendation based on risk assessment
+    """
+    if risk_score >= 70:
+        return "⚠️ HIGH CAUTION: Multiple artificial scarcity tactics detected. Verify information independently before purchasing."
+    elif risk_score >= 40:
+        return "⚡ MODERATE CAUTION: Some scarcity pressure tactics detected. Consider comparing offers elsewhere."
+    elif risk_score >= 20:
+        return "✓ MINOR CAUTION: Routine urgency language detected. Information appears generally trustworthy."
+    else:
+        return "✓ VERIFIED: No significant scarcity manipulation patterns detected."
