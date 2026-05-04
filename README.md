@@ -229,73 +229,7 @@ backend/
 └─────────────────────────────────────────────────────────┘
 ```
 
----
 
-## Configuration
-
-### Performance Tuning
-
-**content.js** - DOM analysis timing:
-```javascript
-CONFIG = {
-    API_URL: "http://127.0.0.1:8000",
-    MAX_LOAD_TIME: 200,        // ms - page load impact limit
-    CACHE_DURATION: 3600000,   // 1 hour - cache analyzed pages
-    LOG_RETENTION: 86400000    // 24 hours
-}
-```
-
-### Backend Performance
-
-The backend processes data efficiently:
-- Async I/O for non-blocking operations
-- Batch analysis of multiple detectors
-- Streaming responses for large data sets
-
-### Scaling
-
-To handle high traffic:
-```bash
-# Run with Gunicorn (production)
-gunicorn -w 4 -k uvicorn.workers.UvicornWorker app.main:app
-```
-
----
-
-## Customization
-
-### Adjusting Detection Sensitivity
-
-#### In `risk_engine.py` - adjust weights:
-```python
-weighted_score = (
-    scores[0] * 0.25 +  # Reviews weight
-    scores[1] * 0.50 +  # Chatbot weight (default high)
-    scores[2] * 0.25    # Scarcity weight
-)
-```
-
-#### Per-engine thresholds in individual analyzers:
-```python
-# Example: Make chat detection more sensitive
-if emotional_count > len(bot_messages) * 0.3:  # Lower = more sensitive
-    score += 20
-```
-
-### UI Customization
-
-All colors are defined in `styles.css`:
-```css
-:root {
-    --color-black: #1a1a1a;
-    --color-dark-grey: #2d2d2d;
-    --color-grey: #666666;
-    --color-light-grey: #f0f0f0;
-    --color-white: #ffffff;
-}
-```
-
-Change these to customize the theme (currently Black/Grey/White).
 
 ---
 
@@ -390,39 +324,7 @@ Change these to customize the theme (currently Black/Grey/White).
 - Lower sensitivity via `risk_engine.py` weights
 - Submit feedback for improvement
 
----
 
-## Testing
-
-### Quick Test Cases
-
-**Test 1: Review Manipulation**
-```
-Site: Any e-commerce with many reviews
-Expected: "Review Integrity" score should identify patterns
-```
-
-**Test 2: Chatbot Pressure**
-```
-Site: Live chat with retention tactics
-Expected: "Chatbot Behavior" should flag pressure language
-```
-
-**Test 3: Scarcity Tactics**
-```
-Site: Pages with countdown timers
-Expected: "Inventory Authenticity" should detect timers
-```
-
-### Manual Testing Checklist
-- [ ] Extension loads without errors
-- [ ] "Start Audit" button works
-- [ ] Dashboard displays correctly
-- [ ] Risk score updates
-- [ ] Findings expand/collapse
-- [ ] No page slowdown
-- [ ] Clear cache button works
-- [ ] Privacy policy accessible
 
 ---
 
@@ -445,63 +347,9 @@ This extension provides analysis for informational purposes. While we strive for
 - ✓ Users should independently verify important decisions
 - ✓ Complement, don't replace, human judgment
 
----
 
-## Development & Contributing
 
-### Running in Debug Mode
 
-1. **Backend debug logging**:
-```python
-# In risk_engine.py
-logger.debug(f"Analyzing data: {data}")
-logger.info(f"Risk score: {final_score}")
-```
-
-2. **Frontend debug console**:
-```javascript
-// In content.js
-console.log("[Bware] Extraction started");
-console.log("[Bware] Analysis completed", analysisResult);
-```
-
-### Adding New Detection Engine
-
-1. **Create new analyzer file** `backend/app/services/new_analyzer.py`
-2. **Implement analysis function**:
-```python
-def analyze_new_threat(data):
-    score = 0
-    # Analysis logic
-    return {
-        "score": min(score, 100),
-        "confidence": 0.7,
-        "reasons": [],
-        "evidence": []
-    }
-```
-
-3. **Register in risk_engine.py**:
-```python
-new_analysis = analyze_new_threat(data)
-scores.append(new_analysis.get("score", 0))
-```
-
----
-
-## Performance Monitoring
-
-### Metrics Tracked
-- Analysis completion time
-- Backend response latency
-- Page load impact
-- Memory usage
-
-### View Metrics
-```javascript
-// In app.js console
-console.log(`[Performance] Analysis completed in ${loadTime.toFixed(0)}ms`);
-```
 
 ---
 
